@@ -1,19 +1,32 @@
+---
 galaxy_info:
   author: 
-  description: Cross-platform ansible role for hardening ssh daemon configuration by setting up Host Certificate Authentication.
+  description: |
+    Cross-platform ansible role for hardening ssh daemon configuration,
+    by setting up SSH Host Certificate Authentication.
   license: MIT
   min_ansible_version: 1.2
   github_branch: master
   platforms:
-    - name: Debian
-      versions:
-        - all
     - name: MacOSX
       versions:
         - 10.12
         - 10.13
+    - name: Debian
+      versions:
+        - all
+    - name: LibreELEC
+      versions:
+        - all
+    - name: FreeBSD
+      versions:
+        - all
   galaxy_tags:
     - ssh
     - sshd
     - secure_shell
-dependencies: []
+dependencies:
+  - role: common
+    tags:
+      - ssh_hostCA
+      - ssh_hostCA_remote
