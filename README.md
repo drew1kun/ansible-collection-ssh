@@ -7,9 +7,13 @@ This collection contains Ansible roles for generating SSH keys and configuring S
 
 The roles included:
 
-  - `drew1kun.ssh.keygen` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/keygen/README.md))
-  - `drew1kun.ssh.ca_host` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ca_host/README.md))
-  - `drew1kun.ssh.ca_user` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ca_user/README.md))
+  - `drew1kun.ssh.ssh_keygen` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ssh_keygen/README.md))
+  - `drew1kun.ssh.ssh_ca_host` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ssh_ca_host/README.md))
+  - `drew1kun.ssh.ssh_ca_user` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ssh_ca_user/README.md))
+  - `drew1kun.ssh.ssh_common` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ssh_common/README.md))
+  - `drew1kun.ssh.ssh_daemon_cfg` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ssh_daemon_cfg/README.md))
+  - `drew1kun.ssh.ssh_client` ([doc](https://github.com/drew1kun/ansible-collection-ssh/blob/main/roles/ssh_client/README.md))
+
 
 ## Installation
 
