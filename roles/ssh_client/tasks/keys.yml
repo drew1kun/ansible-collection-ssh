@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT-0
+---
+- name: "[keys] Ensure user SSH directory exists"
+  become: true
+  ansible.builtin.file:
+    path: "{{ ssh_client_config.home }}/.ssh"
+    state: directory
+    owner: "{{ ssh_client_config.user }}"
+    group: "{{ ssh_client_config.group }}"
+    mode: '0700'
+
+- name: "[keys] Deploy SSH keys and certificates"
+  become: true
+  ansible.builtin.copy:
+    dest: "{{ ssh_client_config.home }}/.ssh/{{ ssh_client_key.file }}"
+    content: "{{ ssh_client_key.content }}"
+    owner: "{{ ssh_client_config.user }}"
+    group: "{{ ssh_client_config.group }}"
+    mode: "{{ ssh_client_key.mode }}"
+  loop: "{{ ssh_client_config['keys'] }}"
+  loop_control:
+    loop_var: ssh_client_key
+    label: "{{ ssh_client_key.file }}"
+  no_log: "{{ ssh_client_key.no_log | default(true) }}"
+  diff: false

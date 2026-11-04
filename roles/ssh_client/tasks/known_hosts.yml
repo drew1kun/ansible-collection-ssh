@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT-0
+---
+- name: "[known_hosts] Resolve known hosts path and ownership"
+  ansible.builtin.set_fact:
+    ssh_client_known_hosts_path: >-
+      {{ ssh_client_config.known_hosts_file if ssh_client_config.known_hosts_file | length > 0
+         else '/etc/ssh/ssh_known_hosts' if ssh_client_config.known_hosts_scope == 'system'
+         else ssh_client_config.home ~ '/.ssh/known_hosts' }}
+    ssh_client_known_hosts_owner: >-
+      {{ 'root' if ssh_client_config.known_hosts_scope == 'system' else ssh_client_config.user }}
+    ssh_client_known_hosts_group: >-
+      {{ 'root' if ssh_client_config.known_hosts_scope == 'system' else ssh_client_config.group }}
+
+- name: "[known_hosts] Ensure known hosts parent directory exists"
+  become: true
+  ansible.builtin.file:
+    path: "{{ ssh_client_known_hosts_path | dirname }}"
+    state: directory
+    <<: &ssh_client_known_hosts_ownership
+      owner: "{{ ssh_client_known_hosts_owner }}"
+      group: "{{ ssh_client_known_hosts_group }}"
+    mode: "{{ '0755' if ssh_client_config.known_hosts_scope == 'system' else '0700' }}"
+
+- name: "[known_hosts] Populate SSH known hosts"
+  become: true
+  ansible.builtin.lineinfile:
+    path: "{{ ssh_client_known_hosts_path }}"
+    line: "{{ ssh_client_host.line }}"
+    search_string: "{{ ssh_client_host.line }}"
+    insertbefore: BOF
+    create: true
+    <<: *ssh_client_known_hosts_ownership
+    mode: '0644'
+  loop: "{{ ssh_client_config.known_hosts }}"
+  loop_control:
+    loop_var: ssh_client_host
+    label: "{{ ssh_client_host.name }}"
