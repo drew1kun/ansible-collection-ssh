@@ -1,38 +1,71 @@
-Role Name
-=========
+# Ansible Role: ssh_common
 
-A brief description of the role goes here.
+[![MIT licensed][mit-badge]][mit-link]
+[![Galaxy Collection][collection-badge]][galaxy-link]
 
-Requirements
-------------
+Internal Ansible dependency role providing shared variables and handlers for SSH certificate authentication.
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+This role is part of the `drew1kun.ssh` collection and is used by the `ssh_ca_user` and `ssh_ca_host` roles to avoid code duplication and maintain consistent cross-platform behavior.
 
-Role Variables
---------------
+**Note:** This role is not intended for standalone use. It is automatically included as a dependency of the corresponding SSH certificate authentication roles.
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+## Requirements
 
-Dependencies
-------------
+Ansible fact gathering must be enabled when using the dependent roles.
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+Supported operating systems (and derivatives):
 
-Example Playbook
-----------------
+- Debian
+- CentOS
+- macOS
+- FreeBSD
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+## Role Variables
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+This role provides common variables shared by the dependent roles.
 
-License
--------
+See [`vars/main.yml`](vars/main.yml) for shared variable definitions, if applicable.
 
-BSD
+## Dependencies
 
-Author Information
-------------------
+None.
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+This role is used as a dependency by:
+
+- `drew1kun.ssh.ssh_ca_user`
+- `drew1kun.ssh.ssh_ca_host`
+
+## Example Playbook
+
+Install the collection:
+
+```bash
+ansible-galaxy collection install drew1kun.ssh
+```
+
+Include one of the dependent roles in your playbook:
+
+```yaml
+---
+- name: Configure SSH certificate authentication
+  hosts: hosts
+  gather_facts: true
+  roles:
+    - role: drew1kun.ssh.ssh_ca_user
+    - role: drew1kun.ssh.ssh_ca_host
+```
+
+The `ssh_common` role is loaded automatically through the dependencies of these roles and does not need to be included explicitly.
+
+## License
+
+[MIT][mit-link]
+
+## Author Information
+
+drew1kun | [e-mail](mailto:10493450+drew1kun@users.noreply.github.com)
+
+[collection-badge]: https://img.shields.io/badge/collection-drew1kun.ssh-green.svg
+[galaxy-link]: https://galaxy.ansible.com/drew1kun/ssh/
+[mit-badge]: https://img.shields.io/badge/license-MIT-blue.svg
+[mit-link]: https://raw.githubusercontent.com/drew1kun/ansible-collection-ssh/master/LICENSE

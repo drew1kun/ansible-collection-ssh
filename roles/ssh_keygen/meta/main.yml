@@ -4,8 +4,8 @@ galaxy_info:
   author: drew1kun
   description: |
     Cross-platform ansible role for generating user SSH keys.
-  license: MIT
-  min_ansible_version: '1.2'
+  license: MIT-0
+  min_ansible_version: '2.15'
   github_branch: main
   platforms:
     - name: Debian
@@ -21,7 +21,10 @@ galaxy_info:
     - ssh
     - sshd
     - secure
+    - security
     - shell
+    - user
+    - identity
 # This role is being imported in ca_user and ca_host
 # multiple times, thus we need to allow multiple runs:
 allow_duplicates: true

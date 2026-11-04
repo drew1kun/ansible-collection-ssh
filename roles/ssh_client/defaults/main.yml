@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT-0
+---
+ssh_client_config:
+  validate: true              # Validate role config before running the tasks
+  user: ""
+  home: ""
+  group: ""
+  keys: []
+  known_hosts: []
+  known_hosts_scope: system   # system | user; determines ownership and permissions
+  known_hosts_file: ""        # Empty: derive path from scope; nonempty: override path only

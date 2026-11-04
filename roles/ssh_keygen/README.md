@@ -1,88 +1,80 @@
-Ansible role: ssh.keygen
-====
+
+# Ansible Role: ssh_keygen
 
 [![MIT licensed][mit-badge]][mit-link]
 [![Galaxy Collection][collection-badge]][galaxy-link]
 
-Cross-platform ansible role for generating SSH keypairs.
+Cross-platform Ansible role for generating SSH key pairs.
 
-The role is the part of collection for configruing SSH authentication using Certificate Chain of Trust.
+This role is part of the `drew1kun.ssh` collection for SSH key and certificate management.
 
-Requirements
-----
+## Requirements
 
-NOTE: Role requires Fact Gathering by ansible!
+Ansible fact gathering must be enabled.
 
-One of the following OS (or deriviatives):
+Supported operating systems (and derivatives):
 
- - Debian
- - CentOS
- - MacOS
- - FreeBSD
+- Debian
+- CentOS
+- macOS
+- FreeBSD
 
-NOTE: In order to manage multiple users, the sshd on the managed host must allow enough sessions.
-Paramiko module spits out the Warning and Error.
-Warning: No handlers could be found for logger "paramiko.transport"
-Error: 'Failed to open session'
-Solution: set 'MaxSessions 4' (or higher)in sshd_config before provisioning
+### Python Dependencies
 
-Role Variables
-----
+On macOS, the following Python packages may be required, depending on the SSH key generation backend:
 
+- `bcrypt`
+- `cryptography`
 
-Please review:
+Install these packages in the Python environment used to execute the relevant Ansible module.
 
- - [`defaults/main.yml`](defaults/main.yml)
- - [`defaults/linux.yml`](vars/linux.yml)
- - [`defaults/freebsd.yml`](vars/freebsd.yml)
- - [`defaults/darwin.yml`](vars/darwin.yml)
-
-Dependencies
-----
-
-At least on MacOS the following python modules are required:
-- bcrypt
-- cryptography
-
-Initiate the venv and install them:
+For example, to create a dedicated Python virtual environment on the Ansible control node:
 
 ```bash
 python3 -m venv ~/.venvs/ansible-env
 source ~/.venvs/ansible-env/bin/activate
-pip install --upgrade pip
-pip install bcrypt cryptography
+python -m pip install --upgrade pip
+python -m pip install bcrypt cryptography
 ```
 
-Example Playbook
-----
+**Note:** If key generation is performed on the managed host, the required packages must be available in the Python environment used by Ansible on that host. Installing them on the control node alone is insufficient.
 
-Install collection:
+## Role Variables
 
-    ansible-galaxy collection install drew1kun.ssh
+See [`defaults/main.yml`](defaults/main.yml) for available configuration variables and their default values.
 
-Include role in the playbook:
+## Dependencies
+
+None.
+
+## Example Playbook
+
+Install the collection:
+
+```bash
+ansible-galaxy collection install drew1kun.ssh
+```
+
+Include the role in your playbook:
 
 ```yaml
-- hosts: hosts
-  gather_facts: yes
+---
+- name: Generate SSH key pairs
+  hosts: hosts
+  gather_facts: true
   roles:
-    - role: drew1kun.ssh.keygen
+    - role: drew1kun.ssh.ssh_keygen
 ```
 
-License
-----
+## License
 
 [MIT][mit-link]
 
-Author Information
-----
+## Author Information
 
 drew1kun | [e-mail](mailto:10493450+drew1kun@users.noreply.github.com)
 
-[collection-badge]:https://img.shields.io/badge/collection-drew1kun.ssh-green.svg
-
+[collection-badge]: https://img.shields.io/badge/collection-drew1kun.ssh-green.svg
 [galaxy-link]: https://galaxy.ansible.com/drew1kun/ssh/
-
 [mit-badge]: https://img.shields.io/badge/license-MIT-blue.svg
-
 [mit-link]: https://raw.githubusercontent.com/drew1kun/ansible-collection-ssh/master/LICENSE

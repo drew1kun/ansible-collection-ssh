@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT-0
+---
+galaxy_info:
+  role_name: ssh_client
+  author: drew1kun
+  description: |
+    Configure SSH client credentials and trusted hosts
+  license: MIT-0
+  min_ansible_version: '2.15'
+  github_branch: main
+  platforms:
+    - name: Debian
+      versions:
+        - all
+    - name: FreeBSD
+      versions:
+        - all
+    - name: MacOSX
+      versions:
+        - all
+  galaxy_tags:
+    - ssh
+    - sshd
+    - secure
+    - security
+    - shell
+    - user
+    - identity
+    - certificates
+    - certificate
+    - authority
+dependencies: []
