@@ -1,66 +1,126 @@
 # SPDX-License-Identifier: MIT-0
 ---
-- name: "[validation] Validate top-level configuration"
+- name: "[validation] Validate configuration type"
   ansible.builtin.assert:
     that:
       - ssh_client_config is mapping
-      - ssh_client_config.user is defined
-      - ssh_client_config.home is defined
-      - ssh_client_config.group is defined
-      - ssh_client_config.keys is defined
-      - ssh_client_config.known_hosts is defined
-      - ssh_client_config.known_hosts_scope is defined
-      - ssh_client_config.known_hosts_file is defined
+    fail_msg: "ssh_client_config must be a dictionary"
+    quiet: true
+
+- name: "[validation] Validate required configuration fields"
+  ansible.builtin.assert:
+    that:
+      - ssh_client_config['user'] is defined
+      - ssh_client_config['home'] is defined
+      - ssh_client_config['group'] is defined
+      - ssh_client_config['keys'] is defined
+      - ssh_client_config['known_hosts'] is defined
+      - ssh_client_config['known_hosts_scope'] is defined
+      - ssh_client_config['known_hosts_file'] is defined
+    fail_msg: "Missing required ssh_client_config fields"
+    quiet: true
+
+- name: "[validation] Validate top-level configuration"
+  ansible.builtin.assert:
+    that:
       - ssh_client_config.user is string
+      - ssh_client_config.user | trim | length > 0
       - ssh_client_config.home is string
-      - ssh_client_config.group is string
-      - ssh_client_config.user | length > 0
       - ssh_client_config.home is match('^/')
-      - ssh_client_config.group | string | length > 0
+      - ssh_client_config.home != '/'
+      - ssh_client_config.home == (ssh_client_config.home | normpath)
+      - ssh_client_config.group is string
+      - ssh_client_config.group | trim | length > 0
       - ssh_client_config['keys'] is sequence
-      - ssh_client_config.keys is not string
+      - ssh_client_config['keys'] is not string
+      - ssh_client_config['keys'] is not mapping
       - ssh_client_config.known_hosts is sequence
       - ssh_client_config.known_hosts is not string
+      - ssh_client_config.known_hosts is not mapping
       - ssh_client_config.known_hosts_scope in ['system', 'user']
       - ssh_client_config.known_hosts_file is string
-      - ssh_client_config.known_hosts_file == '' or ssh_client.known_hosts_file is match('^/')
+      - >-
+        ssh_client_config.known_hosts_file == ''
+        or
+        (
+          ssh_client_config.known_hosts_file is match('^/')
+          and
+          ssh_client_config.known_hosts_file
+          == (ssh_client_config.known_hosts_file | normpath)
+        )
     fail_msg: "Invalid ssh_client configuration"
+    quiet: true
 
-- name: "[validation] Validate key definitions"
+- name: "[validation] Validate SSH key definition types"
   ansible.builtin.assert:
     that:
       - ssh_client_key is mapping
-      - ssh_client_key.file is defined
-      - ssh_client_key.content is defined
-      - ssh_client_key.mode is defined
+      - ssh_client_key['file'] is defined
+      - ssh_client_key['content'] is defined
+      - ssh_client_key['mode'] is defined
+    fail_msg: "Invalid SSH key definition structure"
+    quiet: true
+  loop: "{{ ssh_client_config['keys'] }}"
+  loop_control:
+    loop_var: ssh_client_key
+    label: "SSH key definition"
+  no_log: true
+
+- name: "[validation] Validate SSH key definitions"
+  ansible.builtin.assert:
+    that:
       - ssh_client_key.file is string
-      - ssh_client_key.file is match('^[^./][^/]*$')
+      - ssh_client_key.file is match('^[A-Za-z0-9_-][A-Za-z0-9_.-]*$')
       - ssh_client_key.content is string
       - ssh_client_key.content | length > 0
-      - ssh_client_key.mode | string is match('^0?[0-7]{3}$')
+      - ssh_client_key.mode | string in ['0400', '400', '0600', '600', '0644', '644']
       - ssh_client_key.no_log | default(true) is boolean
     fail_msg: "Invalid SSH key definition"
     quiet: true
   loop: "{{ ssh_client_config['keys'] }}"
   loop_control:
     loop_var: ssh_client_key
-    label: "{{ ssh_client_key.file | default('invalid key') }}"
+    label: "{{ ssh_client_key.file }}"
   no_log: true
+
+- name: "[validation] Validate unique SSH key filenames"
+  ansible.builtin.assert:
+    that:
+      - >-
+        ssh_client_config['keys']
+        | map(attribute='file')
+        | unique
+        | list
+        | length == ssh_client_config['keys'] | length
+    fail_msg: "Duplicate SSH key filenames detected"
+    quiet: true
+
+- name: "[validation] Validate known host definition types"
+  ansible.builtin.assert:
+    that:
+      - ssh_client_host is mapping
+      - ssh_client_host['name'] is defined
+      - ssh_client_host['line'] is defined
+    fail_msg: "Invalid known host definition structure"
+    quiet: true
+  loop: "{{ ssh_client_config.known_hosts }}"
+  loop_control:
+    loop_var: ssh_client_host
+    label: "Known host definition"
 
 - name: "[validation] Validate known host definitions"
   ansible.builtin.assert:
     that:
-      - ssh_client_host is mapping
-      - ssh_client_host.name is defined
-      - ssh_client_host.line is defined
       - ssh_client_host.name is string
-      - ssh_client_host.name | length > 0
+      - ssh_client_host.name | trim | length > 0
       - ssh_client_host.line is string
-      - ssh_client_host.line | length > 0
-      - "'\n' not in ssh_client_host.line"
+      - ssh_client_host.line | trim | length > 0
+      - "'\\n' not in ssh_client_host.line"
+      - "'\\r' not in ssh_client_host.line"
     fail_msg: "Invalid known host definition"
     quiet: true
   loop: "{{ ssh_client_config.known_hosts }}"
   loop_control:
     loop_var: ssh_client_host
-    label: "{{ ssh_client_host.name | default('invalid host') }}"
+    label: "{{ ssh_client_host.name }}"
+

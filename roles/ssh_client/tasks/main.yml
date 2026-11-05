@@ -6,10 +6,76 @@
   ansible.builtin.import_tasks: validation.yml
   when: ssh_client_config.validate | default(false) | bool
 
-- name: "[main] Deploy SSH keys"
-  ansible.builtin.import_tasks: keys.yml
+- name: "[main] Ensure user SSH directory exists"
+  become: true
+  ansible.builtin.file:
+    path: "{{ ssh_client_config.home }}/.ssh"
+    state: directory
+    owner: "{{ ssh_client_config.user }}"
+    group: "{{ ssh_client_config.group }}"
+    mode: '0700'
+  when: >-
+    ssh_client_config['keys'] | length > 0
+    or
+    (
+      ssh_client_config.known_hosts | length > 0
+      and ssh_client_config.known_hosts_scope == 'user'
+      and ssh_client_config.known_hosts_file | length == 0
+    )
+
+- name: "[keys] Deploy SSH keys and certificates"
+  become: true
+  ansible.builtin.copy:
+    dest: "{{ ssh_client_config.home }}/.ssh/{{ ssh_client_key.file }}"
+    content: "{{ ssh_client_key.content }}"
+    owner: "{{ ssh_client_config.user }}"
+    group: "{{ ssh_client_config.group }}"
+    mode: "{{ ssh_client_key.mode }}"
+  loop: "{{ ssh_client_config['keys'] }}"
+  loop_control:
+    loop_var: ssh_client_key
+    label: "{{ ssh_client_key.file }}"
+  no_log: >-
+    {{
+      ssh_client_key.no_log | default(false)
+      or ssh_client_key.mode | string in ['0600', '600', '0400', '400']
+    }}
+  diff: false
   when: ssh_client_config['keys'] | length > 0
 
-- name: "[main] Configure trusted SSH hosts"
-  ansible.builtin.import_tasks: known_hosts.yml
-  when: ssh_client_config.known_hosts | length > 0
+- name: "[known_hosts] Populate SSH known hosts"
+  become: true
+  vars:
+    ssh_client_known_hosts_path: >-
+      {{
+        ssh_client_config.known_hosts_file
+        if ssh_client_config.known_hosts_file | length > 0
+        else '/etc/ssh/ssh_known_hosts'
+        if ssh_client_config.known_hosts_scope == 'system'
+        else ssh_client_config.home ~ '/.ssh/known_hosts'
+      }}
+    ssh_client_known_hosts_owner: >-
+      {{
+        'root'
+        if ssh_client_config.known_hosts_scope == 'system'
+        else ssh_client_config.user
+      }}
+    ssh_client_known_hosts_group: >-
+      {{
+        'root'
+        if ssh_client_config.known_hosts_scope == 'system'
+        else ssh_client_config.group
+      }}
+  ansible.builtin.lineinfile:
+    path: "{{ ssh_client_known_hosts_path }}"
+    line: "{{ ssh_client_host.line }}"
+    search_string: "{{ ssh_client_host.line }}"
+    insertbefore: BOF
+    create: true
+    owner: "{{ ssh_client_known_hosts_owner }}"
+    group: "{{ ssh_client_known_hosts_group }}"
+    mode: "{{ '0644' if ssh_client_config.known_hosts_scope == 'system' else '0600' }}"
+  loop: "{{ ssh_client_config.known_hosts }}"
+  loop_control:
+    loop_var: ssh_client_host
+    label: "{{ ssh_client_host.name }}"
