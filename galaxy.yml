@@ -1,13 +1,12 @@
 ---
 namespace: drew1kun
 name: ssh
-version: 1.2.1
+version: 1.2.2
 readme: README.md
 authors:
   - drew1kun <10493450+drew1kun@users.noreply.github.com>
 description: |
   Ansible collection for configuring SSH authentication with Ceritifcate Chain of Trust
-
 # The path to the license file for the collection. This path is relative to the root of the collection. This key is
 # mutually exclusive with 'license'
 license_file: 'LICENSE'
@@ -23,16 +22,19 @@ tags:
   - linux
   - debian
   - freebsd
-
 dependencies:
   community.general: ">=12.1.0"
   community.crypto: ">=3.0.5"
-
 repository: https://github.com/drew1kun/ansible-collection-ssh.git
 documentation: https://github.com/drew1kun/ansible-collection-ssh/blob/main/README.md
 homepage: https://github.com/drew1kun/ansible-collection-ssh
 issues: https://github.com/drew1kun/ansible-collection-ssh/issues
-
 build_ignore:
+  - .git
+  - .ansible
+  - ansible.cfg
+  - .env
+  - .env.*
+  - .DS_Store
+  - signatures
   - '*.tar.gz'
-  - 'signatures'
