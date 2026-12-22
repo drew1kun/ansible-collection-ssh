@@ -1,12 +1,12 @@
 ---
 namespace: drew1kun
 name: ssh
-version: 1.2.2
+version: 1.2.3
 readme: README.md
 authors:
   - drew1kun <10493450+drew1kun@users.noreply.github.com>
 description: |
-  Ansible collection for configuring SSH authentication with Ceritifcate Chain of Trust
+  Ansible collection for configuring SSH certificate-based authentication.
 # The path to the license file for the collection. This path is relative to the root of the collection. This key is
 # mutually exclusive with 'license'
 license_file: 'LICENSE'
